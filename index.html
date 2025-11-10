@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Overlapping Squares</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f7fa;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 800px;
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+        }
+        .svg-container {
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            background-color: white;
+            padding: 10px;
+        }
+        .controls {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            min-width: 300px;
+        }
+        .control-group {
+            margin-bottom: 20px;
+        }
+        .control-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #495057;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 5px;
+        }
+        .slider-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .slider-label {
+            width: 120px;
+            font-size: 14px;
+        }
+        .slider {
+            flex: 1;
+            margin: 0 15px;
+        }
+        .value-display {
+            width: 60px;
+            text-align: right;
+            font-weight: 600;
+            color: #4caf50;
+        }
+        .color-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .color-label {
+            width: 120px;
+            font-size: 14px;
+        }
+        .color-picker {
+            width: 60px;
+            height: 30px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .reset-btn {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .reset-btn:hover {
+            background-color: #5a6268;
+        }
+        .info-box {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #e8f5e9;
+            border-radius: 6px;
+            border-left: 4px solid #4caf50;
+            font-size: 14px;
+        }
+        .info-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2e7d32;
+        }
+        .dimension-label {
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            fill: #333;
+        }
+        .area-display {
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            font-weight: bold;
+            fill: #d32f2f;
+        }
+        .square {
+            cursor: move;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Interactive Overlapping Squares</h1>
+        
+        <div class="content">
+            <div class="svg-container">
+                <svg width="400" height="400" xmlns="http://www.w3.org/2000/svg" id="squares-svg">
+                    <!-- Squares will be added by JavaScript -->
+                </svg>
+            </div>
+            
+            <div class="controls">
+                <div class="control-group">
+                    <div class="control-title">Square 1 Properties</div>
+                    
+                    <div class="slider-container">
+                        <div class="slider-label">Size</div>
+                        <input type="range" min="50" max="200" step="5" value="100" class="slider" id="square1-size">
+                        <div class="value-display" id="square1-size-value">100</div>
+                    </div>
+                    
+                    <div class="slider-container">
+                        <div class="slider-label">X Position</div>
+                        <input type="range" min="0" max="300" step="5" value="50" class="slider" id="square1-x">
+                        <div class="value-display" id="square1-x-value">50</div>
+                    </div>
+                    
+                    <div class="slider-container">
+                        <div class="slider-label">Y Position</div>
+                        <input type="range" min="0" max="300" step="5" value="50" class="slider" id="square1-y">
+                        <div class="value-display" id="square1-y-value">50</div>
+                    </div>
+                    
+                    <div class="color-container">
+                        <div class="color-label">Color</div>
+                        <input type="color" value="#8ecae6" class="color-picker" id="square1-color">
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <div class="control-title">Square 2 Properties</div>
+                    
+                    <div class="slider-container">
+                        <div class="slider-label">Size</div>
+                        <input type="range" min="50" max="200" step="5" value="100" class="slider" id="square2-size">
+                        <div class="value-display" id="square2-size-value">100</div>
+                    </div>
+                    
+                    <div class="slider-container">
+                        <div class="slider-label">X Position</div>
+                        <input type="range" min="0" max="300" step="5" value="100" class="slider" id="square2-x">
+                        <div class="value-display" id="square2-x-value">100</div>
+                    </div>
+                    
+                    <div class="slider-container">
+                        <div class="slider-label">Y Position</div>
+                        <input type="range" min="0" max="300" step="5" value="100" class="slider" id="square2-y">
+                        <div class="value-display" id="square2-y-value">100</div>
+                    </div>
+                    
+                    <div class="color-container">
+                        <div class="color-label">Color</div>
+                        <input type="color" value="#219ebc" class="color-picker" id="square2-color">
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <div class="control-title">Intersection Properties</div>
+                    
+                    <div class="color-container">
+                        <div class="color-label">Intersection Color</div>
+                        <input type="color" value="#023047" class="color-picker" id="intersection-color">
+                    </div>
+                    
+                    <div class="slider-container">
+                        <div class="slider-label">Opacity</div>
+                        <input type="range" min="0.1" max="1" step="0.1" value="0.7" class="slider" id="opacity">
+                        <div class="value-display" id="opacity-value">0.7</div>
+                    </div>
+                </div>
+                
+                <button class="reset-btn" id="reset-btn">Reset to Default</button>
+                
+                <div class="info-box">
+                    <div class="info-title">How It Works</div>
+                    <p>Adjust the size, position, and color of each square using the controls. The intersection area is automatically calculated and displayed. The side lengths of each square are also shown.</p>
+                    <p>You can also drag the squares directly in the SVG!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== Global Configuration ==========
+        const svg = d3.select("#squares-svg");
+        const svgWidth = 400;
+        const svgHeight = 400;
+        
+        // Initial values
+        const initialValues = {
+            square1: {
+                size: 100,
+                x: 50,
+                y: 50,
+                color: "#8ecae6"
+            },
+            square2: {
+                size: 100,
+                x: 100,
+                y: 100,
+                color: "#219ebc"
+            },
+            intersection: {
+                color: "#023047"
+            },
+            opacity: 0.7
+        };
+        
+        let currentValues = JSON.parse(JSON.stringify(initialValues));
+        let isDragging = false;
+        let currentSquare = null;
+        let dragOffset = { x: 0, y: 0 };
+        
+        // ========== Draw Squares Function ==========
+        function drawSquares() {
+            // Clear previous content
+            svg.selectAll("*").remove();
+            
+            // Extract current values
+            const s1 = currentValues.square1;
+            const s2 = currentValues.square2;
+            const intersectionColor = currentValues.intersection.color;
+            const opacity = currentValues.opacity;
+            
+            // Calculate intersection
+            const intersectionX = Math.max(s1.x, s2.x);
+            const intersectionY = Math.max(s1.y, s2.y);
+            const intersectionWidth = Math.max(0, Math.min(s1.x + s1.size, s2.x + s2.size) - intersectionX);
+            const intersectionHeight = Math.max(0, Math.min(s1.y + s1.size, s2.y + s2.size) - intersectionY);
+            const intersectionArea = intersectionWidth * intersectionHeight;
+            
+            // Draw square 1
+            const square1 = svg.append("rect")
+                .attr("id", "square1")
+                .attr("x", s1.x)
+                .attr("y", s1.y)
+                .attr("width", s1.size)
+                .attr("height", s1.size)
+                .attr("fill", s1.color)
+                .attr("opacity", opacity)
+                .attr("stroke", "#333")
+                .attr("stroke-width", 1)
+                .attr("class", "square");
+            
+            // Draw square 2
+            const square2 = svg.append("rect")
+                .attr("id", "square2")
+                .attr("x", s2.x)
+                .attr("y", s2.y)
+                .attr("width", s2.size)
+                .attr("height", s2.size)
+                .attr("fill", s2.color)
+                .attr("opacity", opacity)
+                .attr("stroke", "#333")
+                .attr("stroke-width", 1)
+                .attr("class", "square");
+            
+            // Draw intersection if it exists
+            if (intersectionWidth > 0 && intersectionHeight > 0) {
+                svg.append("rect")
+                    .attr("id", "intersection")
+                    .attr("x", intersectionX)
+                    .attr("y", intersectionY)
+                    .attr("width", intersectionWidth)
+                    .attr("height", intersectionHeight)
+                    .attr("fill", intersectionColor);
+            }
+            
+            // Add dimension labels for square 1
+            svg.append("text")
+                .attr("class", "dimension-label")
+                .attr("x", s1.x + s1.size / 2)
+                .attr("y", s1.y - 10)
+                .attr("text-anchor", "middle")
+                .text(`Side: ${s1.size}`);
+            
+            svg.append("text")
+                .attr("class", "dimension-label")
+                .attr("x", s1.x - 10)
+                .attr("y", s1.y + s1.size / 2)
+                .attr("text-anchor", "middle")
+                .attr("dominant-baseline", "middle")
+                .text(`Side: ${s1.size}`);
+            
+            // Add dimension labels for square 2
+            svg.append("text")
+                .attr("class", "dimension-label")
+                .attr("x", s2.x + s2.size / 2)
+                .attr("y", s2.y - 10)
+                .attr("text-anchor", "middle")
+                .text(`Side: ${s2.size}`);
+            
+            svg.append("text")
+                .attr("class", "dimension-label")
+                .attr("x", s2.x - 10)
+                .attr("y", s2.y + s2.size / 2)
+                .attr("text-anchor", "middle")
+                .attr("dominant-baseline", "middle")
+                .text(`Side: ${s2.size}`);
+            
+            // Add intersection area label
+            if (intersectionArea > 0) {
+                svg.append("text")
+                    .attr("class", "area-display")
+                    .attr("x", intersectionX + intersectionWidth / 2)
+                    .attr("y", intersectionY + intersectionHeight / 2)
+                    .attr("text-anchor", "middle")
+                    .attr("dominant-baseline", "middle")
+                    .text(`Area: ${intersectionArea}`);
+            }
+            
+            // Add drag functionality
+            addDragFunctionality(square1, "square1");
+            addDragFunctionality(square2, "square2");
+        }
+        
+        // ========== Add Drag Functionality ==========
+        function addDragFunctionality(element, squareId) {
+            element
+                .on("mousedown", function(event) {
+                    isDragging = true;
+                    currentSquare = squareId;
+                    const rect = this.getBoundingClientRect();
+                    dragOffset.x = event.clientX - rect.left;
+                    dragOffset.y = event.clientY - rect.top;
+                    
+                    // Highlight the square being dragged
+                    d3.select(this).attr("stroke", "#ff5722").attr("stroke-width", 2);
+                })
+                .on("mouseup", function() {
+                    isDragging = false;
+                    currentSquare = null;
+                    
+                    // Remove highlight
+                    d3.select(this).attr("stroke", "#333").attr("stroke-width", 1);
+                });
+        }
+        
+        // ========== Mouse Move Handler ==========
+        svg.on("mousemove", function(event) {
+            if (!isDragging || !currentSquare) return;
+            
+            const rect = this.getBoundingClientRect();
+            const x = event.clientX - rect.left - dragOffset.x;
+            const y = event.clientY - rect.top - dragOffset.y;
+            
+            // Update square position
+            currentValues[currentSquare].x = Math.max(0, Math.min(svgWidth - currentValues[currentSquare].size, x));
+            currentValues[currentSquare].y = Math.max(0, Math.min(svgHeight - currentValues[currentSquare].size, y));
+            
+            // Update sliders
+            d3.select(`#${currentSquare}-x`).property("value", currentValues[currentSquare].x);
+            d3.select(`#${currentSquare}-x-value`).text(currentValues[currentSquare].x);
+            d3.select(`#${currentSquare}-y`).property("value", currentValues[currentSquare].y);
+            d3.select(`#${currentSquare}-y-value`).text(currentValues[currentSquare].y);
+            
+            // Redraw squares
+            drawSquares();
+        });
+        
+        // ========== Initialize Controls ==========
+        function initControls() {
+            // Square 1 controls
+            d3.select("#square1-size").on("input", function() {
+                currentValues.square1.size = +this.value;
+                d3.select("#square1-size-value").text(currentValues.square1.size);
+                drawSquares();
+            });
+            
+            d3.select("#square1-x").on("input", function() {
+                currentValues.square1.x = +this.value;
+                d3.select("#square1-x-value").text(currentValues.square1.x);
+                drawSquares();
+            });
+            
+            d3.select("#square1-y").on("input", function() {
+                currentValues.square1.y = +this.value;
+                d3.select("#square1-y-value").text(currentValues.square1.y);
+                drawSquares();
+            });
+            
+            d3.select("#square1-color").on("input", function() {
+                currentValues.square1.color = this.value;
+                drawSquares();
+            });
+            
+            // Square 2 controls
+            d3.select("#square2-size").on("input", function() {
+                currentValues.square2.size = +this.value;
+                d3.select("#square2-size-value").text(currentValues.square2.size);
+                drawSquares();
+            });
+            
+            d3.select("#square2-x").on("input", function() {
+                currentValues.square2.x = +this.value;
+                d3.select("#square2-x-value").text(currentValues.square2.x);
+                drawSquares();
+            });
+            
+            d3.select("#square2-y").on("input", function() {
+                currentValues.square2.y = +this.value;
+                d3.select("#square2-y-value").text(currentValues.square2.y);
+                drawSquares();
+            });
+            
+            d3.select("#square2-color").on("input", function() {
+                currentValues.square2.color = this.value;
+                drawSquares();
+            });
+            
+            // Intersection controls
+            d3.select("#intersection-color").on("input", function() {
+                currentValues.intersection.color = this.value;
+                drawSquares();
+            });
+            
+            d3.select("#opacity").on("input", function() {
+                currentValues.opacity = +this.value;
+                d3.select("#opacity-value").text(currentValues.opacity.toFixed(1));
+                drawSquares();
+            });
+            
+            // Reset button
+            d3.select("#reset-btn").on("click", function() {
+                currentValues = JSON.parse(JSON.stringify(initialValues));
+                
+                // Update all sliders and displays
+                d3.select("#square1-size").property("value", currentValues.square1.size);
+                d3.select("#square1-size-value").text(currentValues.square1.size);
+                d3.select("#square1-x").property("value", currentValues.square1.x);
+                d3.select("#square1-x-value").text(currentValues.square1.x);
+                d3.select("#square1-y").property("value", currentValues.square1.y);
+                d3.select("#square1-y-value").text(currentValues.square1.y);
+                d3.select("#square1-color").property("value", currentValues.square1.color);
+                
+                d3.select("#square2-size").property("value", currentValues.square2.size);
+                d3.select("#square2-size-value").text(currentValues.square2.size);
+                d3.select("#square2-x").property("value", currentValues.square2.x);
+                d3.select("#square2-x-value").text(currentValues.square2.x);
+                d3.select("#square2-y").property("value", currentValues.square2.y);
+                d3.select("#square2-y-value").text(currentValues.square2.y);
+                d3.select("#square2-color").property("value", currentValues.square2.color);
+                
+                d3.select("#intersection-color").property("value", currentValues.intersection.color);
+                d3.select("#opacity").property("value", currentValues.opacity);
+                d3.select("#opacity-value").text(currentValues.opacity.toFixed(1));
+                
+                drawSquares();
+            });
+        }
+        
+        // ========== Initialize Application ==========
+        function initApp() {
+            drawSquares();
+            initControls();
+        }
+        
+        // Initialize when page loads
+        window.onload = initApp;
+    </script>
+</body>
+</html>
